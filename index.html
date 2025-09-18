@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Book CRUD App</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: pink;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <h1 class="text-center mb-4">Book Management App</h1>
+        
+        <!-- Form for Add/Update -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5 class="card-title">Add or Update Book</h5>
+                <form id="bookForm">
+                    <input type="hidden" id="bookId">
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Title</label>
+                        <input type="text" class="form-control" id="title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="author" class="form-label">Author</label>
+                        <input type="text" class="form-control" id="author" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="year" class="form-label">Year</label>
+                        <input type="number" class="form-control" id="year" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="genre" class="form-label">Genre</label>
+                        <select class="form-select" id="genre" required>
+                            <option value="" disabled selected>Select a genre</option>
+                            <option value="Fiction">Fiction</option>
+                            <option value="Non-Fiction">Non-Fiction</option>
+                            <option value="Science Fiction">Science Fiction</option>
+                            <option value="Fantasy">Fantasy</option>
+                            <option value="Mystery">Mystery</option>
+                            <option value="Biography">Biography</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Book</button>
+                    <button type="button" class="btn btn-secondary" id="cancelEdit" style="display: none;">Cancel</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Table for displaying books -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Book List</h5>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Year</th>
+                            <th>Genre</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookTableBody">
+                        <!-- Books will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- JavaScript for CRUD -->
+    <script>
+        let books = JSON.parse(localStorage.getItem('books')) || [];
+        let editingId = null;
+
+        const bookForm = document.getElementById('bookForm');
+        const bookTableBody = document.getElementById('bookTableBody');
+        const cancelEditBtn = document.getElementById('cancelEdit');
+
+        // Function to render books in table
+        function renderBooks() {
+            bookTableBody.innerHTML = '';
+            books.forEach((book, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${book.title}</td>
+                    <td>${book.author}</td>
+                    <td>${book.year}</td>
+                    <td>${book.genre}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editBook(${index})">Edit</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteBook(${index})">Delete</button>
+                    </td>
+                `;
+                bookTableBody.appendChild(row);
+            });
+        }
+
+        // Function to save books to localStorage
+        function saveBooks() {
+            localStorage.setItem('books', JSON.stringify(books));
+        }
+
+        // Add or Update book
+        bookForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value;
+            const author = document.getElementById('author').value;
+            const year = document.getElementById('year').value;
+            const genre = document.getElementById('genre').value;
+
+            if (editingId !== null) {
+                // Update existing book
+                books[editingId] = { title, author, year, genre };
+                editingId = null;
+                cancelEditBtn.style.display = 'none';
+            } else {
+                // Add new book
+                books.push({ title, author, year, genre });
+            }
+
+            saveBooks();
+            renderBooks();
+            bookForm.reset();
+        });
+
+        // Edit book
+        function editBook(index) {
+            const book = books[index];
+            document.getElementById('title').value = book.title;
+            document.getElementById('author').value = book.author;
+            document.getElementById('year').value = book.year;
+            document.getElementById('genre').value = book.genre;
+            editingId = index;
+            cancelEditBtn.style.display = 'inline-block';
+        }
+
+        // Delete book
+        function deleteBook(index) {
+            if (confirm('Are you sure you want to delete this book?')) {
+                books.splice(index, 1);
+                saveBooks();
+                renderBooks();
+            }
+        }
+
+        // Cancel edit
+        cancelEditBtn.addEventListener('click', () => {
+            bookForm.reset();
+            editingId = null;
+            cancelEditBtn.style.display = 'none';
+        });
+
+        // Initial render
+        renderBooks();
+    </script>
+</body>
+</html>
